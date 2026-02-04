@@ -1,0 +1,21 @@
+[project]
+name = "gpr-api"
+version = "0.2.0"
+description = "GPR API service and FPGA UDP simulator for upper-computer testing."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "ruff>=0.6.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
