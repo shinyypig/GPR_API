@@ -151,8 +151,68 @@ class PowerReq(BaseModel):
 @router.post("/fpga/power")
 def fpga_power(request: Request, body: PowerReq) -> dict:
     ctl = request.app.state.controller
+    sim = getattr(request.app.state, "simulator", None)
     if body.state == "on":
         ctl.power_on()
+        if sim is not None:
+            sim.set_streaming(True)
     else:
         ctl.power_off()
+        if sim is not None:
+            sim.set_streaming(False)
     return {"ok": True}
+
+
+class SimEnableReq(BaseModel):
+    enabled: bool = Field(description="Enable/disable embedded FPGA simulator.")
+
+
+class SimRateReq(BaseModel):
+    captures_per_sec: float = Field(ge=0.1, le=5000.0)
+
+
+@router.get("/sim/status")
+def sim_status(request: Request) -> dict:
+    sim = getattr(request.app.state, "simulator", None)
+    if sim is None:
+        return {"enabled": False}
+    return {"enabled": True, **sim.status()}
+
+
+@router.post("/sim/enable")
+def sim_enable(request: Request, body: SimEnableReq) -> dict:
+    settings = request.app.state.settings
+    sim = getattr(request.app.state, "simulator", None)
+
+    if body.enabled and sim is None:
+        from gpr_api.sim.fpga_sim import Endpoint, FpgaSimulator
+
+        sim_target_ip = settings.pc_ip if settings.pc_ip != "0.0.0.0" else "127.0.0.1"
+        sim = FpgaSimulator(
+            pc_endpoints=[Endpoint(sim_target_ip, settings.pc_port)],
+            echo_marker=settings.echo_marker_word,
+            aux_marker=settings.aux_marker_word,
+            packets_per_capture=settings.echo_packets_per_capture,
+            words_per_packet=settings.expected_packet_bytes // 4,
+            captures_per_sec=settings.sim_captures_per_sec,
+            start_streaming=True,
+        )
+        sim.start()
+        request.app.state.simulator = sim
+        return {"ok": True, "enabled": True, **sim.status()}
+
+    if (not body.enabled) and sim is not None:
+        sim.stop()
+        request.app.state.simulator = None
+        return {"ok": True, "enabled": False}
+
+    return {"ok": True, "enabled": body.enabled, **({} if sim is None else sim.status())}
+
+
+@router.post("/sim/rate")
+def sim_rate(request: Request, body: SimRateReq) -> dict:
+    sim = getattr(request.app.state, "simulator", None)
+    if sim is None:
+        return {"ok": False, "error": "simulator_disabled"}
+    sim.set_rate(body.captures_per_sec)
+    return {"ok": True, **sim.status()}

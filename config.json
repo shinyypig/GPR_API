@@ -1,0 +1,19 @@
+{
+  "pc": { "ip": "0.0.0.0", "port": 1234 },
+  "fpga": { "ip": "192.168.1.10", "port": 7 },
+  "protocol": {
+    "expected_packet_bytes": 1032,
+    "echo_marker_word": "0xFFFFFFFF",
+    "aux_marker_word": "0xFFFFFF00",
+    "echo_packets_per_capture": 20,
+    "capture_timeout_sec": 0.5
+  },
+  "udp_socket": { "rcvbuf_bytes": 4194304, "sndbuf_bytes": 1048576 },
+  "control": {
+    "cmd_power_off_hex": "FF FF FF 00",
+    "cmd_power_on_hex": "FF FF FF 01"
+  },
+  "buffer": { "max_items": 200000 },
+  "sim": { "enabled": false, "captures_per_sec": 1000.0 }
+}
+
