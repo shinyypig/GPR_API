@@ -20,7 +20,7 @@
 
 ### 1.2 TelemetryPacket（辅助信息）
 
-由于 `0xFFFFFF00` 包内字段尚未最终确定，对外先提供 **raw** 形式，后续再补充语义化字段：
+对外可提供 **raw** 形式（与 FPGA UDP 协议一致，见 `docs/fpga_udp_protocol.md`），也可在实现阶段增加语义化字段：
 
 - `ts`：PC 收到该包的时刻
 - `words`：该 UDP payload 按 big-endian 解析的 32-bit word 数组（包含 `0xFFFFFF00` 作为 `words[0]`）
@@ -128,4 +128,3 @@ JSON 响应：
 
 - 在 `GET /gpr/echo/latest` 的 JSON 响应中可选增加 `telemetry` 字段，返回与该次 capture 紧随其后的辅助包（raw 或 parsed）。
 - 或提供 `GET /api/v1/gpr/echo/latest/with-telemetry` 一次性返回二者（更明确）。
-

@@ -12,7 +12,6 @@
 
 - `docs/fpga_udp_protocol.md`：FPGA ↔ PC 的 UDP 协议（回波 + 辅助信息）
 - `docs/http_api_spec.md`：对上位机提供的 HTTP API 规范（草案/约定）
-- `docs/aux_packet_spec.md`：辅助信息包（`0xFFFFFF00`）建议格式（草案）
 
 ## 待办事项
 
