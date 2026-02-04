@@ -50,6 +50,12 @@ uv pip install -r requirements-dev.txt
 python run_api.py
 ```
 
+指定配置文件启动（等价于设置 `GPR_CONFIG_PATH`）：
+
+```bash
+python run_api.py --config config.test.json --host 127.0.0.1 --port 8001
+```
+
 4. 内置可视化
 
 - 打开：`http://localhost:8000/viewer`
